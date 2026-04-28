@@ -1,0 +1,27 @@
+server:
+  port: 8282
+spring:
+  application:
+    name: spring-security-demo
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: jdbc:mysql://localhost:3306/user-manual?createDatabaseIfNotExist=true
+    username: root
+    password: root
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+      show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.MySQLDialect
+
+app:
+  password-reset:
+    expiry-minutes: 2
+    reset-url-base: http://localhost:8282/api/v1/auth/reset-password
