@@ -17,7 +17,7 @@ public interface UserService {
 
      UserResponse updateUser(UserUpdateRequest user, Long id);
 
-     User getUser(Long id);
+    UserResponse getUser(Long id);
 
      String deleteUser(Long id);
 

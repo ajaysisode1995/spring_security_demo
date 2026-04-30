@@ -179,17 +179,18 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserResponse updateUser(UserUpdateRequest request, Long id) {
+        log.info("Updating user with id: {}", id);
         User existingUser = this.userRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("User not found with id: " + id));
-
+log.info("Existing user: {}", existingUser);
         // Update fields from DTO
         existingUser.setFirstName(request.getFirstName());
         existingUser.setLastName(request.getLastName());
         existingUser.setMobile(request.getMobile());
-
+    log.info("Updated user: {}", existingUser);
         // Save updated entity
         this.userRepository.save(existingUser);
-
+log.info("User updated successfully");
         Set<String> roleNames = existingUser.getRoles().stream()
                 .map(Role::getName)
                 .collect(Collectors.toSet());
@@ -204,13 +205,32 @@ public class UserServiceImpl implements UserService {
 
 
     @Override
-    public User getUser(Long id) {
-        return this.userRepository.findById(id).orElseThrow(() -> new RuntimeException("User not found with id: " + id));
+    public UserResponse getUser(Long id) {
+        log.info("Fetching user with id: {}", id);
+        User userFromDB= this.userRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("User", "Id", id.toString()));
+        log.info("Fetched user: {}", userFromDB);
+        Set<String> roleNames = userFromDB.getRoles().stream()
+                .map(Role::getName)
+                .collect(Collectors.toSet());
+
+        return UserResponse.builder()
+                .firstName(userFromDB.getFirstName())
+                .email(userFromDB.getEmail())
+                .roles(roleNames)
+                .build();
     }
 
     @Override
     public String deleteUser(Long id) {
-        this.userRepository.deleteById(id);
+        // ✅ Check if the user exists first
+        log.info("Deleting user with id: {}", id);
+        User existingUser = this.userRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("User", "Id", id.toString()));
+        log.info("User found: {}", existingUser);
+        // ✅ Delete the user
+        this.userRepository.delete(existingUser);
+        log.info("User deleted successfully");
+
         return "User deleted successfully with id: "+id;
     }
 }
